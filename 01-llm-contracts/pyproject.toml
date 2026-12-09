@@ -1,0 +1,16 @@
+[project]
+name = "llm-contracts"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Sumeet", email = "sumeet.mathpati@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=3.66.0",
+    "pydantic>=2.14.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"
