@@ -23,36 +23,42 @@ def merge_pair(
     return merged_ids
 
 
-# 1. Corpus: everything in the vocabulary comes strictly from here
-corpus = "banana bandana banana"
+def main() -> None:
 
-# 2. Seed initial vocabulary ONLY with the unique characters found in the corpus
-unique_chars = sorted(set(corpus))  # [' ', 'a', 'b', 'd', 'n']
-vocabulary: dict[int, str] = {idx: ch for idx, ch in enumerate(unique_chars)}
-char_to_id: dict[str, int] = {ch: idx for idx, ch in vocabulary.items()}
+    corpus = "banana bandana banana"
 
-# Convert the corpus into initial token IDs using the corpus-derived vocabulary
-corpus_token_ids = [char_to_id[ch] for ch in corpus]
-merge_rules: dict[tuple[int, int], int] = {}
+    unique_chars = sorted(set(corpus))  # [' ', 'a', 'b', 'd', 'n']
+    vocabulary: dict[int, str] = {idx: ch for idx, ch in enumerate(unique_chars)}
+    char_to_id: dict[str, int] = {ch: idx for idx, ch in vocabulary.items()}
 
-print("Initial vocabulary:", vocabulary)
+    corpus_token_ids = [char_to_id[ch] for ch in corpus]
+    merge_rules: dict[tuple[int, int], int] = {}
 
-# 3. Grow the vocabulary by merging frequent pairs found in the corpus
-num_merges = 4
-for step in range(num_merges):
-    pair_counts = get_pair_counts(corpus_token_ids)
-    if not pair_counts:
-        break
+    print("Initial vocabulary:", vocabulary)
 
-    most_frequent_pair = max(pair_counts, key=pair_counts.get)
-    new_token_id = len(vocabulary)
+    num_merges = 4
+    for step in range(num_merges):
+        print('\n------------\n')
+        print("Corpus:", [vocabulary[n] for n in corpus_token_ids])
+        pair_counts = get_pair_counts(corpus_token_ids)
 
-    vocabulary[new_token_id] = (
-        vocabulary[most_frequent_pair[0]] + vocabulary[most_frequent_pair[1]]
-    )
-    merge_rules[most_frequent_pair] = new_token_id
-    corpus_token_ids = merge_pair(
-        corpus_token_ids, most_frequent_pair, new_token_id
-    )
+        print("Counts:", {(vocabulary[k[0]], vocabulary[k[1]]): v for k, v in pair_counts.items()})
+        if not pair_counts:
+            break
 
-print("Final vocabulary:", vocabulary)
+        most_frequent_pair = max(pair_counts, key=pair_counts.get)
+        print("Most Frequent:", (vocabulary[most_frequent_pair[0]], (vocabulary[most_frequent_pair[1]])))
+        new_token_id = len(vocabulary)
+
+        vocabulary[new_token_id] = (
+            vocabulary[most_frequent_pair[0]] + vocabulary[most_frequent_pair[1]]
+        )
+        print("New vocabulary:", vocabulary)
+
+        merge_rules[most_frequent_pair] = new_token_id
+        corpus_token_ids = merge_pair(
+            corpus_token_ids, most_frequent_pair, new_token_id
+        )
+
+    print('\n------------\n')
+    print("Final vocabulary:", vocabulary)
